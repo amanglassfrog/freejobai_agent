@@ -1,0 +1,44 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build outputs
+dist/
+**/dist/
+dist-package/
+**/dist-package/
+.next/
+**/.next/
+out/
+**/out/
+build/
+**/build/
+.turbo/
+**/.turbo/
+
+# Assets & Downloads
+public/downloads/
+**/public/downloads/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS specific
+.DS_Store
+Thumbs.db
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.bak
+*.tmp
+*.temp

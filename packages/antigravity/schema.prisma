@@ -1,0 +1,92 @@
+// FreeJobAI Database Schema (Prisma)
+// This represents the "Core Spinal Column" of the Identity-bound assistant.
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Layer 1: Account Identity
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  // Layer 2: Professional Graph
+  profile       Profile?
+  resumes       Resume[]
+  matches       JobMatch[]
+  applications  Application[]
+}
+
+model Profile {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  user            User     @relation(fields: [userId], references: [id])
+  
+  roleIntent      String[] // Primary roles (max 3)
+  seniorityLevel  String   // Estimated global seniority
+  industryDomain  String?
+  
+  // Aggregated Skills
+  technicalSkills  String[]
+  functionalSkills String[]
+  
+  updatedAt       DateTime @updatedAt
+}
+
+model Resume {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  
+  rawText     String   // The full extracted text
+  versionNote String?  // e.g. "Focus on Backend Engineering"
+  isPrimary   Boolean  @default(false)
+  
+  createdAt   DateTime @default(now())
+}
+
+// Layer 4: Employer Signals (Aggregated)
+model MarketSignal {
+  id              String   @id @default(cuid())
+  roleCategory    String
+  skillClusters   String[]
+  marketSeniority IntText
+  geoTag          String
+  demandSignal    String
+  
+  createdAt       DateTime @default(now())
+}
+
+model JobMatch {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id])
+  
+  jobDescription  String   @db.Text
+  matchStrength   String   // Strong / Medium / Weak
+  matchingSkills  String[]
+  gaps            String[]
+  explanation     String   @db.Text
+  
+  createdAt       DateTime @default(now())
+}
+
+model Application {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id])
+  
+  companyName     String
+  roleTitle       String
+  status          String   @default("Applied") // Applied, Interview, Offer, Rejected
+  
+  createdAt       DateTime @default(now())
+}
